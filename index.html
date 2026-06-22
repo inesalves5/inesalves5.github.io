@@ -550,6 +550,16 @@
 </head>
 <body>
 
+<div style="position:fixed;top:10px;right:10px;z-index:9999;background:white;padding:10px;border:1px solid #ddd;border-radius:10px;font-family:Arial;font-size:12px">
+  <div id="user-status">Não logado</div>
+
+  <button onclick="document.getElementById('auth-modal').style.display='flex'">
+    Login / Registar
+  </button>
+
+  <button onclick="logoutUser()">Logout</button>
+</div>
+  
 <!-- SIDEBAR -->
 <aside class="sidebar">
   <div class="logo">
@@ -961,6 +971,72 @@
 <!-- NOTIFICATION -->
 <div class="notif" id="notif"></div>
 
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+// 🔥 COLOCA AQUI O TEU CONFIG DO FIREBASE
+const firebaseConfig = {
+  apiKey: "SUA_API_KEY",
+  authDomain: "SEU_PROJECT.firebaseapp.com",
+  projectId: "SEU_PROJECT",
+  appId: "SEU_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// ------------------------
+// LOGIN FUNCTIONS
+// ------------------------
+
+window.registerUser = async function () {
+  const email = document.getElementById("auth-email").value;
+  const password = document.getElementById("auth-password").value;
+
+  try {
+    await createUserWithEmailAndPassword(auth, email, password);
+    alert("Conta criada com sucesso!");
+  } catch (e) {
+    alert(e.message);
+  }
+};
+
+window.loginUser = async function () {
+  const email = document.getElementById("auth-email").value;
+  const password = document.getElementById("auth-password").value;
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    alert("Login feito!");
+    document.getElementById("auth-modal").style.display = "none";
+  } catch (e) {
+    alert(e.message);
+  }
+};
+
+window.logoutUser = async function () {
+  await signOut(auth);
+  alert("Logout feito!");
+};
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    document.getElementById("user-status").innerText = "Logado: " + user.email;
+  } else {
+    document.getElementById("user-status").innerText = "Não logado";
+  }
+});
+
+</script>
+
+  //firebase no html
 <script>
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 
@@ -1387,5 +1463,23 @@ function init() {
 
 init();
 </script>
+
+<div id="auth-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;z-index:9999">
+  <div style="background:white;padding:20px;border-radius:12px;width:300px">
+    
+    <h3>Login MealPlan</h3>
+
+    <input id="auth-email" placeholder="Email" style="width:100%;margin-bottom:10px;padding:8px">
+    <input id="auth-password" type="password" placeholder="Password" style="width:100%;margin-bottom:10px;padding:8px">
+
+    <button onclick="loginUser()" style="width:100%;margin-bottom:5px">Login</button>
+    <button onclick="registerUser()" style="width:100%">Criar conta</button>
+
+    <button onclick="document.getElementById('auth-modal').style.display='none'" style="margin-top:10px;width:100%">
+      Fechar
+    </button>
+  </div>
+</div>
+  
 </body>
 </html>
