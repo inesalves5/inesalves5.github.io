@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MealPlan — Gestão de Refeições</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Fraunces:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-50: #f0faf4;
+    --green-100: #d1f0de;
+    --green-200: #a3e0bd;
+    --green-400: #4CAF7D;
+    --green-600: #2D6A4F;
+    --green-800: #1B4332;
+    --green-900: #0d2b20;
+    --amber-50: #fffbeb;
+    --amber-100: #fef3c7;
+    --amber-400: #f59e0b;
+    --amber-600: #d97706;
+    --red-50: #fef2f2;
+    --red-400: #f87171;
+    --red-600: #dc2626;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --bg: #fafaf8;
+    --surface: #ffffff;
+    --border: #e5e7eb;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --accent: #2D6A4F;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    min-height: 100vh;
+    background: var(--green-800);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 100;
+    padding: 0 0 1.5rem;
+  }
+
+  .logo {
+    padding: 1.5rem 1.25rem 1.25rem;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 0.75rem;
+  }
+
+  .logo-title {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.3px;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .nav-section {
+    padding: 0 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .nav-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: rgba(255,255,255,0.35);
+    padding: 0.5rem 0.5rem 0.25rem;
+    display: block;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.65);
+    font-size: 13.5px;
+    font-weight: 400;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    user-select: none;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.9); }
+  .nav-item.active { background: rgba(255,255,255,0.15); color: #fff; font-weight: 500; }
+  .nav-item svg { width: 16px; height: 16px; opacity: 0.8; flex-shrink: 0; }
+  .nav-item.active svg { opacity: 1; }
+
+  .sidebar-user {
+    margin-top: auto;
+    padding: 1rem 1.25rem 0;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--green-400);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: #fff;
+    flex-shrink: 0;
+  }
+
+  .user-info .name { font-size: 13px; font-weight: 500; color: #fff; }
+  .user-info .email { font-size: 11px; color: rgba(255,255,255,0.45); }
+
+  /* MAIN */
+  .main {
+    margin-left: 220px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+
+  .topbar-title { font-size: 16px; font-weight: 600; color: var(--text); }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 0.45rem 0.9rem;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .btn:hover { background: var(--gray-50); }
+
+  .btn-primary {
+    background: var(--green-600);
+    border-color: var(--green-600);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: var(--green-800); border-color: var(--green-800); }
+
+  .content { padding: 1.75rem 2rem; flex: 1; }
+
+  /* VIEWS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* GRID */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+
+  .card-sm { padding: 1rem; }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+
+  .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 0.5rem; }
+  .stat-value { font-size: 26px; font-weight: 600; color: var(--text); font-family: 'Fraunces', serif; line-height: 1; }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 0.4rem; }
+  .stat-green { color: var(--green-600); }
+  .stat-amber { color: var(--amber-600); }
+  .stat-red { color: var(--red-600); }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .section-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .section-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* RECIPE CARDS */
+  .recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+
+  .recipe-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: box-shadow 0.15s, transform 0.15s;
+    position: relative;
+  }
+
+  .recipe-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); transform: translateY(-1px); }
+
+  .recipe-thumb {
+    height: 140px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem;
+    position: relative;
+  }
+
+  .recipe-body { padding: 0.875rem; }
+  .recipe-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; line-height: 1.3; }
+  .recipe-author { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+
+  .recipe-meta {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .tag-green { background: var(--green-50); color: var(--green-600); }
+  .tag-amber { background: var(--amber-50); color: var(--amber-600); }
+  .tag-gray { background: var(--gray-100); color: var(--gray-600); }
+  .tag-blue { background: #eff6ff; color: #2563eb; }
+
+  .recipe-cost {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .cost-value { font-size: 15px; font-weight: 600; color: var(--green-600); }
+  .cost-label { font-size: 11px; color: var(--muted); }
+
+  .recipe-actions { display: flex; gap: 6px; }
+  .action-btn {
+    padding: 4px 10px; font-size: 11.5px; font-weight: 500;
+    border-radius: 6px; cursor: pointer; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); transition: all 0.12s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .action-btn:hover { background: var(--gray-50); color: var(--text); }
+  .action-btn-primary { background: var(--green-600); color: #fff; border-color: var(--green-600); }
+  .action-btn-primary:hover { background: var(--green-800); }
+
+  .shared-badge {
+    position: absolute; top: 8px; right: 8px;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2px 8px;
+    font-size: 10px; font-weight: 600;
+    color: var(--green-600);
+  }
+
+  /* WEEKLY PLAN */
+  .week-grid {
+    display: grid;
+    grid-template-columns: 80px repeat(7, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .week-cell {
+    background: var(--surface);
+    padding: 0.75rem 0.5rem;
+    min-height: 80px;
+  }
+
+  .week-header {
+    background: var(--gray-50);
+    padding: 0.6rem 0.5rem;
+    font-size: 12px; font-weight: 600;
+    color: var(--muted);
+    text-align: center;
+    min-height: auto;
+  }
+
+  .week-row-label {
+    background: var(--gray-50);
+    display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 12px;
+    font-size: 12px; font-weight: 500; color: var(--muted);
+  }
+
+  .meal-slot {
+    background: var(--green-50);
+    border: 1px solid var(--green-100);
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-size: 11px;
+    color: var(--green-800);
+    cursor: pointer;
+    transition: all 0.12s;
+    line-height: 1.3;
+  }
+
+  .meal-slot:hover { background: var(--green-100); }
+
+  .meal-slot-empty {
+    border: 1.5px dashed var(--gray-200);
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-size: 11px;
+    color: var(--gray-400);
+    cursor: pointer;
+    transition: all 0.12s;
+    text-align: center;
+    min-height: 50px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .meal-slot-empty:hover { border-color: var(--green-400); color: var(--green-600); background: var(--green-50); }
+
+  /* SHOPPING LIST */
+  .supermarket-section { margin-bottom: 1.5rem; }
+  .sm-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px 10px 0 0;
+    cursor: pointer;
+  }
+
+  .sm-logo {
+    width: 28px; height: 28px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+  }
+
+  .sm-name { font-size: 14px; font-weight: 600; }
+  .sm-total { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--green-600); }
+  .sm-savings { font-size: 12px; color: var(--amber-600); background: var(--amber-50); padding: 2px 8px; border-radius: 12px; }
+
+  .sm-items {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+  }
+
+  .shop-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--gray-100);
+    transition: background 0.12s;
+  }
+
+  .shop-item:last-child { border-bottom: none; }
+  .shop-item:hover { background: var(--gray-50); }
+
+  .shop-check {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--gray-300);
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.12s;
+  }
+
+  .shop-check.checked { background: var(--green-600); border-color: var(--green-600); }
+  .shop-check.checked::after { content: '✓'; color: #fff; font-size: 11px; }
+
+  .shop-item-name { flex: 1; font-size: 13.5px; }
+  .shop-item-name.checked-text { text-decoration: line-through; color: var(--muted); }
+  .shop-qty { font-size: 12.5px; color: var(--muted); min-width: 60px; text-align: right; }
+
+  .shop-price { font-size: 13.5px; font-weight: 500; min-width: 60px; text-align: right; }
+  .promo-badge { background: var(--red-50); color: var(--red-600); font-size: 10px; padding: 1px 6px; border-radius: 10px; font-weight: 600; }
+
+  /* BUDGET BAR */
+  .budget-bar-wrap { background: var(--gray-100); border-radius: 8px; height: 10px; overflow: hidden; }
+  .budget-bar { height: 100%; border-radius: 8px; transition: width 0.5s ease; }
+  .budget-green { background: var(--green-400); }
+  .budget-amber { background: var(--amber-400); }
+  .budget-red { background: var(--red-400); }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; background: var(--gray-100); border-radius: 8px; padding: 3px; margin-bottom: 1.25rem; width: fit-content; }
+  .tab { padding: 0.4rem 1rem; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--muted); transition: all 0.12s; }
+  .tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    display: none;
+    align-items: center; justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 16px;
+    width: 520px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 1.5rem;
+    position: relative;
+  }
+
+  .modal-title { font-size: 18px; font-weight: 600; margin-bottom: 1.25rem; font-family: 'Fraunces', serif; }
+  .modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; cursor: pointer; font-size: 18px; color: var(--muted); padding: 4px; }
+
+  .form-group { margin-bottom: 1rem; }
+  .form-label { font-size: 12.5px; font-weight: 500; color: var(--muted); margin-bottom: 4px; display: block; text-transform: uppercase; letter-spacing: 0.4px; }
+  .form-input {
+    width: 100%; padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 13.5px; color: var(--text);
+    background: var(--surface); font-family: 'Inter', sans-serif;
+    outline: none; transition: border-color 0.15s;
+  }
+  .form-input:focus { border-color: var(--green-400); }
+  textarea.form-input { resize: vertical; min-height: 80px; }
+
+  /* INGREDIENTS TABLE */
+  .ingredient-row {
+    display: grid; grid-template-columns: 1fr 80px 100px auto;
+    gap: 8px; align-items: center; margin-bottom: 6px;
+  }
+
+  /* SHARE */
+  .share-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: box-shadow 0.15s;
+  }
+  .share-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+  /* NOTIFICATION */
+  .notif {
+    position: fixed; bottom: 1.5rem; right: 1.5rem;
+    background: var(--green-800);
+    color: #fff;
+    padding: 0.75rem 1.25rem;
+    border-radius: 10px;
+    font-size: 13.5px; font-weight: 500;
+    z-index: 999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+  .notif.show { transform: translateY(0); opacity: 1; }
+
+  /* RESPONSIVE HELPERS */
+  .flex { display: flex; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .gap-2 { gap: 8px; }
+  .gap-3 { gap: 12px; }
+  .mb-1 { margin-bottom: 0.5rem; }
+  .mb-2 { margin-bottom: 1rem; }
+  .mb-3 { margin-bottom: 1.5rem; }
+  .mt-1 { margin-top: 0.5rem; }
+  .mt-2 { margin-top: 1rem; }
+  .text-muted { color: var(--muted); }
+  .text-sm { font-size: 12.5px; }
+  .text-xs { font-size: 11.5px; }
+  .font-600 { font-weight: 600; }
+  .w-full { width: 100%; }
+
+  .progress-ring {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  .star { color: var(--amber-400); font-size: 13px; }
+
+  /* Search bar */
+  .search-wrap { position: relative; }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
+  .search-input { padding-left: 34px !important; }
+
+  /* Filter row */
+  .filter-row { display: flex; gap: 8px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .filter-chip {
+    padding: 0.35rem 0.75rem; border: 1px solid var(--border); border-radius: 20px;
+    font-size: 12.5px; cursor: pointer; color: var(--muted); transition: all 0.12s;
+    background: var(--surface); font-family: 'Inter', sans-serif;
+  }
+  .filter-chip:hover { border-color: var(--green-400); color: var(--green-600); }
+  .filter-chip.active { background: var(--green-600); border-color: var(--green-600); color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-title">🌿 MealPlan</div>
+    <div class="logo-sub">Gestão de Refeições</div>
+  </div>
+
+  <div class="nav-section">
+    <span class="nav-label">Principal</span>
+    <div class="nav-item active" onclick="navigate('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="navigate('receitas')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2"/><path d="M12 6v6l4 2"/></svg>
+      Receitas
+    </div>
+    <div class="nav-item" onclick="navigate('plano')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Plano Semanal
+    </div>
+    <div class="nav-item" onclick="navigate('compras')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Lista de Compras
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <span class="nav-label">Comunidade</span>
+    <div class="nav-item" onclick="navigate('partilha')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      Partilhar Receitas
+    </div>
+    <div class="nav-item" onclick="navigate('orcamento')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Orçamento
+    </div>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="avatar">AB</div>
+    <div class="user-info">
+      <div class="name">Ana Baptista</div>
+      <div class="email">ana@email.com</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <span class="topbar-title" id="topbar-title">Dashboard</span>
+    <div class="topbar-actions">
+      <button class="btn" onclick="openModal('addReceita')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nova Receita
+      </button>
+      <button class="btn btn-primary" onclick="navigate('compras')">
+        🛒 Lista de Compras
+      </button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="view-dashboard" class="view active">
+      <div class="grid-4 mb-3">
+        <div class="stat-card">
+          <div class="stat-label">Orçamento Semanal</div>
+          <div class="stat-value">80<span style="font-size:16px">€</span></div>
+          <div class="stat-sub">Definido por ti</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Previsto Esta Semana</div>
+          <div class="stat-value stat-green">54<span style="font-size:16px">€</span></div>
+          <div class="stat-sub stat-green">↓ 26€ abaixo do limite</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Refeições Planeadas</div>
+          <div class="stat-value">11<span style="font-size:16px">/14</span></div>
+          <div class="stat-sub">Esta semana (almoço + jantar)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Receitas Guardadas</div>
+          <div class="stat-value">24</div>
+          <div class="stat-sub">8 partilhadas</div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-3">
+        <div class="card">
+          <div class="section-header mb-2">
+            <div>
+              <div class="section-title">Orçamento Semanal</div>
+              <div class="section-sub">54€ de 80€ utilizados</div>
+            </div>
+            <span class="tag tag-green">No limite</span>
+          </div>
+          <div class="budget-bar-wrap mb-1">
+            <div class="budget-bar budget-green" style="width:67.5%"></div>
+          </div>
+          <div class="flex justify-between mt-1" style="font-size:12px; color:var(--muted)">
+            <span>0€</span><span>54€ gastos</span><span>80€</span>
+          </div>
+          <hr class="divider">
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; text-align:center">
+            <div>
+              <div style="font-size:20px;font-weight:600;color:var(--green-600);font-family:'Fraunces',serif">22€</div>
+              <div class="text-xs text-muted">Continente</div>
+            </div>
+            <div>
+              <div style="font-size:20px;font-weight:600;color:var(--green-600);font-family:'Fraunces',serif">18€</div>
+              <div class="text-xs text-muted">Pingo Doce</div>
+            </div>
+            <div>
+              <div style="font-size:20px;font-weight:600;color:var(--green-600);font-family:'Fraunces',serif">14€</div>
+              <div class="text-xs text-muted">Lidl</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title mb-2">Refeições de Hoje</div>
+          <div style="margin-bottom:10px">
+            <div class="text-xs text-muted mb-1" style="text-transform:uppercase;letter-spacing:0.4px">Almoço</div>
+            <div style="background:var(--green-50);border:1px solid var(--green-100);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-size:14px;font-weight:500;color:var(--green-800)">🍲 Caldo Verde</div>
+                <div class="text-xs text-muted">4 pessoas · 35 min</div>
+              </div>
+              <span class="cost-value" style="font-size:13px">3,20€</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-xs text-muted mb-1" style="text-transform:uppercase;letter-spacing:0.4px">Jantar</div>
+            <div style="background:var(--green-50);border:1px solid var(--green-100);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-size:14px;font-weight:500;color:var(--green-800)">🐟 Bacalhau com Grão</div>
+                <div class="text-xs text-muted">4 pessoas · 50 min</div>
+              </div>
+              <span class="cost-value" style="font-size:13px">7,80€</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header mb-2">
+        <div class="section-title">Receitas Populares na Comunidade</div>
+        <button class="btn" onclick="navigate('partilha')">Ver todas →</button>
+      </div>
+      <div class="recipe-grid" id="popular-recipes"></div>
+    </div>
+
+    <!-- RECEITAS -->
+    <div id="view-receitas" class="view">
+      <div class="filter-row">
+        <div class="search-wrap" style="flex:1;max-width:260px">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="form-input search-input" placeholder="Pesquisar receitas..." oninput="filterReceitas(this.value)">
+        </div>
+        <button class="filter-chip active" onclick="setFilter(this,'Todas')">Todas</button>
+        <button class="filter-chip" onclick="setFilter(this,'Sopas')">🥣 Sopas</button>
+        <button class="filter-chip" onclick="setFilter(this,'Carne')">🥩 Carne</button>
+        <button class="filter-chip" onclick="setFilter(this,'Peixe')">🐟 Peixe</button>
+        <button class="filter-chip" onclick="setFilter(this,'Vegetariano')">🥦 Vegetariano</button>
+        <button class="filter-chip" onclick="setFilter(this,'Sobremesas')">🍮 Sobremesas</button>
+      </div>
+      <div class="recipe-grid" id="receitas-grid"></div>
+    </div>
+
+    <!-- PLANO SEMANAL -->
+    <div id="view-plano" class="view">
+      <div class="flex justify-between items-center mb-3">
+        <div>
+          <div class="section-title">Semana de 16–22 Jun 2025</div>
+          <div class="section-sub">Custo estimado: 54€ para 4 pessoas</div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn">← Semana anterior</button>
+          <button class="btn">Próxima semana →</button>
+          <button class="btn btn-primary" onclick="generateList()">🛒 Gerar lista</button>
+        </div>
+      </div>
+
+      <div class="week-grid" id="week-grid"></div>
+
+      <div class="flex gap-2 mt-2" style="justify-content:flex-end">
+        <div class="text-sm text-muted">💡 Clica numa célula vazia para adicionar uma refeição</div>
+      </div>
+    </div>
+
+    <!-- LISTA DE COMPRAS -->
+    <div id="view-compras" class="view">
+      <div class="flex justify-between items-center mb-3">
+        <div>
+          <div class="section-title">Lista de Compras — Semana 16–22 Jun</div>
+          <div class="section-sub">Organizada por supermercado com melhores preços</div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn">📋 Exportar PDF</button>
+          <button class="btn">📱 Enviar por email</button>
+        </div>
+      </div>
+
+      <div class="grid-3 mb-3">
+        <div class="stat-card">
+          <div class="stat-label">Total Estimado</div>
+          <div class="stat-value stat-green">54,30€</div>
+          <div class="stat-sub">Para 4 pessoas, 7 dias</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Poupança com Promoções</div>
+          <div class="stat-value stat-amber">8,45€</div>
+          <div class="stat-sub">vs. preço normal</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Artigos Totais</div>
+          <div class="stat-value">32</div>
+          <div class="stat-sub">Em 3 supermercados</div>
+        </div>
+      </div>
+
+      <div id="shopping-list"></div>
+    </div>
+
+    <!-- PARTILHA -->
+    <div id="view-partilha" class="view">
+      <div class="tabs">
+        <div class="tab active" onclick="setPartilhaTab(this,'comunidade')">Comunidade</div>
+        <div class="tab" onclick="setPartilhaTab(this,'minhas')">As minhas partilhas</div>
+      </div>
+
+      <div id="tab-comunidade">
+        <div class="section-header mb-2">
+          <div>
+            <div class="section-title">Receitas da Comunidade</div>
+            <div class="section-sub">Partilhadas por outros utilizadores</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('addReceita')">+ Partilhar Receita</button>
+        </div>
+        <div class="recipe-grid" id="community-grid"></div>
+      </div>
+
+      <div id="tab-minhas" style="display:none">
+        <div class="section-header mb-2">
+          <div class="section-title">As Minhas Partilhas</div>
+        </div>
+        <div id="my-shared-grid"></div>
+      </div>
+    </div>
+
+    <!-- ORÇAMENTO -->
+    <div id="view-orcamento" class="view">
+      <div class="grid-2 mb-3">
+        <div class="card">
+          <div class="section-title mb-2">Orçamento Semanal</div>
+          <div class="form-group">
+            <label class="form-label">Limite semanal (€)</label>
+            <input type="number" class="form-input" value="80" id="budget-limit" oninput="updateBudget()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Pessoas na família</label>
+            <input type="number" class="form-input" value="4" id="family-size">
+          </div>
+          <button class="btn btn-primary w-full" style="margin-top:0.5rem" onclick="showNotif('✅ Orçamento atualizado!')">Guardar</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title mb-2">Histórico Mensal</div>
+          <div id="monthly-chart" style="padding:0.5rem 0">
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:end;height:120px">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+                <div style="background:var(--green-400);width:100%;border-radius:4px 4px 0 0" id="bar-mar"></div>
+                <span class="text-xs text-muted">Mar</span>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+                <div style="background:var(--green-400);width:100%;border-radius:4px 4px 0 0" id="bar-abr"></div>
+                <span class="text-xs text-muted">Abr</span>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+                <div style="background:var(--amber-400);width:100%;border-radius:4px 4px 0 0" id="bar-mai"></div>
+                <span class="text-xs text-muted">Mai</span>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+                <div style="background:var(--green-400);width:100%;border-radius:4px 4px 0 0;border:2px solid var(--green-600)" id="bar-jun"></div>
+                <span class="text-xs text-muted" style="font-weight:600">Jun</span>
+              </div>
+            </div>
+            <div class="flex justify-between mt-1 text-xs text-muted" style="padding:0 4px">
+              <span>0€</span><span>320€/mês limite</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title mb-2">Custo por Categoria</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+          <div style="text-align:center;padding:12px;background:var(--green-50);border-radius:8px">
+            <div style="font-size:22px">🥩</div>
+            <div style="font-weight:600;color:var(--green-600);font-size:16px;font-family:'Fraunces',serif">18€</div>
+            <div class="text-xs text-muted mt-1">Carnes</div>
+          </div>
+          <div style="text-align:center;padding:12px;background:var(--green-50);border-radius:8px">
+            <div style="font-size:22px">🐟</div>
+            <div style="font-weight:600;color:var(--green-600);font-size:16px;font-family:'Fraunces',serif">14€</div>
+            <div class="text-xs text-muted mt-1">Peixe</div>
+          </div>
+          <div style="text-align:center;padding:12px;background:var(--green-50);border-radius:8px">
+            <div style="font-size:22px">🥦</div>
+            <div style="font-weight:600;color:var(--green-600);font-size:16px;font-family:'Fraunces',serif">9€</div>
+            <div class="text-xs text-muted mt-1">Legumes</div>
+          </div>
+          <div style="text-align:center;padding:12px;background:var(--green-50);border-radius:8px">
+            <div style="font-size:22px">🧀</div>
+            <div style="font-weight:600;color:var(--green-600);font-size:16px;font-family:'Fraunces',serif">6€</div>
+            <div class="text-xs text-muted mt-1">Laticínios</div>
+          </div>
+          <div style="text-align:center;padding:12px;background:var(--green-50);border-radius:8px">
+            <div style="font-size:22px">🫙</div>
+            <div style="font-weight:600;color:var(--green-600);font-size:16px;font-family:'Fraunces',serif">7€</div>
+            <div class="text-xs text-muted mt-1">Outros</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end main -->
+
+<!-- MODAL ADD RECEITA -->
+<div class="modal-overlay" id="modal-addReceita">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('addReceita')">✕</button>
+    <div class="modal-title">Nova Receita</div>
+
+    <div class="form-group">
+      <label class="form-label">Nome da Receita</label>
+      <input type="text" class="form-input" placeholder="Ex: Arroz de Pato" id="new-name">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group">
+        <label class="form-label">Categoria</label>
+        <select class="form-input">
+          <option>Sopas</option><option>Carne</option><option>Peixe</option>
+          <option>Vegetariano</option><option>Sobremesas</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tempo de preparação</label>
+        <input type="text" class="form-input" placeholder="Ex: 45 min">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descrição</label>
+      <textarea class="form-input" placeholder="Descreve brevemente a receita..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" style="margin-bottom:8px">Ingredientes</label>
+      <div id="ingredients-list">
+        <div class="ingredient-row">
+          <input type="text" class="form-input" placeholder="Ingrediente">
+          <input type="text" class="form-input" placeholder="Qtd">
+          <input type="text" class="form-input" placeholder="Preço (€)">
+          <button onclick="addIngredient()" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);cursor:pointer;background:var(--green-50);color:var(--green-600)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Nº de pessoas</label>
+        <input type="number" class="form-input" value="4">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Custo total (€)</label>
+        <input type="text" class="form-input" placeholder="Calculado automaticamente" readonly style="background:var(--gray-50);color:var(--muted)">
+      </div>
+    </div>
+
+    <div style="margin-bottom:1rem">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px">
+        <input type="checkbox" id="share-recipe" style="width:16px;height:16px">
+        Partilhar com a comunidade
+      </label>
+    </div>
+
+    <div class="flex gap-2">
+      <button class="btn w-full" onclick="closeModal('addReceita')">Cancelar</button>
+      <button class="btn btn-primary w-full" onclick="saveReceita()">Guardar Receita</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RECEITA DETALHE -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('detail')">✕</button>
+    <div id="modal-detail-content"></div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif"></div>
+
+<script>
+// ──────────────────────────────────────────────
+// DATA
+// ──────────────────────────────────────────────
+const receitas = [
+  { id:1, emoji:'🥣', name:'Caldo Verde', cat:'Sopas', time:'35 min', pessoas:4, custo:3.20, author:'Ana B.', shared:true, rating:4.8, views:142, desc:'Sopa tradicional portuguesa com couve-galega, batata e chouriço.', ingredientes:[
+    {nome:'Couve-galega',qty:'300g',preco:0.80,sm:'Continente'},
+    {nome:'Batata',qty:'500g',preco:0.60,sm:'Lidl'},
+    {nome:'Chouriço',qty:'150g',preco:1.20,sm:'Pingo Doce'},
+    {nome:'Cebola',qty:'1 un',preco:0.20,sm:'Lidl'},
+    {nome:'Azeite',qty:'2 c.s.',preco:0.40,sm:'Continente'},
+  ]},
+  { id:2, emoji:'🐟', name:'Bacalhau com Grão', cat:'Peixe', time:'50 min', pessoas:4, custo:7.80, author:'Maria S.', shared:true, rating:4.9, views:231, desc:'Bacalhau demolhado com grão-de-bico, cebola e azeite.', ingredientes:[
+    {nome:'Bacalhau demolhado',qty:'600g',preco:4.50,sm:'Pingo Doce'},
+    {nome:'Grão-de-bico cozido',qty:'1 frasco',preco:0.89,sm:'Continente'},
+    {nome:'Cebola',qty:'2 un',preco:0.40,sm:'Lidl'},
+    {nome:'Azeite virgem',qty:'80ml',preco:0.80,sm:'Continente'},
+    {nome:'Ovos cozidos',qty:'4 un',preco:0.80,sm:'Lidl'},
+  ]},
+  { id:3, emoji:'🍖', name:'Frango Assado com Batata', cat:'Carne', time:'80 min', pessoas:4, custo:6.50, author:'João F.', shared:true, rating:4.7, views:198, desc:'Frango inteiro assado com batatas, alho e ervas aromáticas.', ingredientes:[
+    {nome:'Frango inteiro',qty:'1.5 kg',preco:4.20,sm:'Lidl'},
+    {nome:'Batata',qty:'800g',preco:0.90,sm:'Lidl'},
+    {nome:'Alho',qty:'1 cabeça',preco:0.40,sm:'Continente'},
+    {nome:'Pimentão-doce',qty:'1 c.c.',preco:0.30,sm:'Continente'},
+    {nome:'Limão',qty:'1 un',preco:0.30,sm:'Pingo Doce'},
+  ]},
+  { id:4, emoji:'🥦', name:'Esparguete com Legumes', cat:'Vegetariano', time:'25 min', pessoas:4, custo:3.80, author:'Sofia R.', shared:false, rating:4.2, views:67, desc:'Massa esparguete com legumes salteados em azeite e alho.', ingredientes:[
+    {nome:'Esparguete',qty:'400g',preco:0.80,sm:'Continente'},
+    {nome:'Courgette',qty:'2 un',preco:1.20,sm:'Pingo Doce'},
+    {nome:'Cenoura',qty:'2 un',preco:0.40,sm:'Lidl'},
+    {nome:'Tomate cherry',qty:'200g',preco:1.10,sm:'Pingo Doce'},
+    {nome:'Parmesão',qty:'50g',preco:0.70,sm:'Continente'},
+  ]},
+  { id:5, emoji:'🫘', name:'Feijão à Portuguesa', cat:'Carne', time:'60 min', pessoas:6, custo:5.20, author:'Carlos M.', shared:true, rating:4.6, views:115, desc:'Feijão vermelho com chouriço, entrecosto e legumes.', ingredientes:[
+    {nome:'Feijão vermelho',qty:'500g',preco:1.10,sm:'Continente'},
+    {nome:'Entrecosto',qty:'400g',preco:2.40,sm:'Pingo Doce'},
+    {nome:'Chouriço',qty:'200g',preco:1.50,sm:'Pingo Doce'},
+    {nome:'Cenoura',qty:'2 un',preco:0.40,sm:'Lidl'},
+    {nome:'Tomate pelado',qty:'1 lata',preco:0.70,sm:'Lidl'},
+  ]},
+  { id:6, emoji:'🍮', name:'Pudim de Leite Condensado', cat:'Sobremesas', time:'90 min', pessoas:8, custo:4.20, author:'Luísa C.', shared:true, rating:5.0, views:312, desc:'Clássico pudim português com leite condensado e caramelo.', ingredientes:[
+    {nome:'Leite condensado',qty:'1 lata',preco:1.20,sm:'Continente'},
+    {nome:'Ovos',qty:'6 un',preco:1.20,sm:'Lidl'},
+    {nome:'Leite',qty:'300ml',preco:0.50,sm:'Lidl'},
+    {nome:'Açúcar',qty:'150g',preco:0.50,sm:'Continente'},
+    {nome:'Caramelo líquido',qty:'100ml',preco:0.80,sm:'Pingo Doce'},
+  ]},
+  { id:7, emoji:'🐷', name:'Lombinho de Porco', cat:'Carne', time:'40 min', pessoas:4, custo:8.90, author:'Rui P.', shared:false, rating:4.5, views:43, desc:'Lombinho de porco marinado com mostarda e mel.', ingredientes:[
+    {nome:'Lombinho de porco',qty:'600g',preco:6.50,sm:'Continente'},
+    {nome:'Mostarda Dijon',qty:'2 c.s.',preco:0.60,sm:'Continente'},
+    {nome:'Mel',qty:'1 c.s.',preco:0.40,sm:'Lidl'},
+    {nome:'Alecrim',qty:'alguns ramos',preco:0.40,sm:'Pingo Doce'},
+  ]},
+  { id:8, emoji:'🐟', name:'Sardinhas Grelhadas', cat:'Peixe', time:'20 min', pessoas:4, custo:5.60, author:'Ana B.', shared:true, rating:4.8, views:176, desc:'Sardinhas frescas grelhadas com salada e pão.', ingredientes:[
+    {nome:'Sardinhas frescas',qty:'800g',preco:3.80,sm:'Pingo Doce'},
+    {nome:'Pimento',qty:'2 un',preco:0.80,sm:'Continente'},
+    {nome:'Cebola',qty:'1 un',preco:0.20,sm:'Lidl'},
+    {nome:'Azeite',qty:'50ml',preco:0.50,sm:'Continente'},
+    {nome:'Pão de sementes',qty:'1 un',preco:0.90,sm:'Continente'},
+  ]},
+];
+
+const weekPlan = {
+  'Seg':{almoço:'Caldo Verde',jantar:'Frango Assado com Batata'},
+  'Ter':{almoço:'Esparguete com Legumes',jantar:'Bacalhau com Grão'},
+  'Qua':{almoço:'Feijão à Portuguesa',jantar:'Lombinho de Porco'},
+  'Qui':{almoço:'Caldo Verde',jantar:'Sardinhas Grelhadas'},
+  'Sex':{almoço:'',jantar:'Frango Assado com Batata'},
+  'Sáb':{almoço:'Pudim de Leite Condensado',jantar:'Bacalhau com Grão'},
+  'Dom':{almoço:'Feijão à Portuguesa',jantar:''},
+};
+
+const shoppingList = {
+  'Continente': {
+    color:'#e53935', textColor:'#b71c1c', bgColor:'#fff5f5',
+    total:'22,40€', savings:'3,50€',
+    items:[
+      {name:'Bacalhau demolhado', qty:'600g', price:'4,50€', promo:'20% desc.', checked:false},
+      {name:'Frango inteiro', qty:'1,5 kg', price:'3,98€', promo:'', checked:false},
+      {name:'Azeite virgem', qty:'250ml', price:'2,20€', promo:'', checked:false},
+      {name:'Grão-de-bico cozido', qty:'1 frasco', price:'0,89€', promo:'Promo', checked:false},
+      {name:'Pimentão-doce', qty:'Pacote', price:'0,69€', promo:'', checked:false},
+      {name:'Alho', qty:'1 cabeça', price:'0,39€', promo:'', checked:false},
+      {name:'Leite condensado', qty:'1 lata', price:'1,19€', promo:'Promo', checked:false},
+      {name:'Esparguete', qty:'500g', price:'0,79€', promo:'', checked:false},
+      {name:'Pão de sementes', qty:'1 un', price:'0,89€', promo:'', checked:false},
+      {name:'Açúcar', qty:'1 kg', price:'0,99€', promo:'', checked:false},
+    ]
+  },
+  'Pingo Doce': {
+    color:'#1a7a38', textColor:'#0d4c22', bgColor:'#f0faf4',
+    total:'17,90€', savings:'2,80€',
+    items:[
+      {name:'Entrecosto de porco', qty:'400g', price:'2,39€', promo:'', checked:false},
+      {name:'Chouriço artesanal', qty:'200g', price:'1,49€', promo:'', checked:false},
+      {name:'Lombinho de porco', qty:'600g', price:'5,99€', promo:'Promo -15%', checked:false},
+      {name:'Sardinhas frescas', qty:'800g', price:'3,79€', promo:'', checked:false},
+      {name:'Courgette', qty:'2 un', price:'1,18€', promo:'', checked:false},
+      {name:'Tomate cherry', qty:'250g', price:'1,09€', promo:'', checked:false},
+      {name:'Alecrim fresco', qty:'Maço', price:'0,69€', promo:'', checked:false},
+      {name:'Caramelo líquido', qty:'100ml', price:'0,79€', promo:'Promo', checked:false},
+      {name:'Limão', qty:'2 un', price:'0,49€', promo:'', checked:false},
+    ]
+  },
+  'Lidl': {
+    color:'#1565c0', textColor:'#0d47a1', bgColor:'#eff6ff',
+    total:'13,90€', savings:'2,15€',
+    items:[
+      {name:'Batata', qty:'1,5 kg', price:'0,99€', promo:'', checked:false},
+      {name:'Cebola', qty:'3 un', price:'0,39€', promo:'', checked:false},
+      {name:'Cenoura', qty:'1 saco', price:'0,69€', promo:'', checked:false},
+      {name:'Tomate pelado', qty:'2 latas', price:'1,18€', promo:'Promo', checked:false},
+      {name:'Feijão vermelho', qty:'500g', price:'0,99€', promo:'', checked:false},
+      {name:'Ovos M', qty:'6 un', price:'1,49€', promo:'', checked:false},
+      {name:'Leite meio-gordo', qty:'1 l', price:'0,89€', promo:'', checked:false},
+      {name:'Mel', qty:'Frasco 250g', price:'1,89€', promo:'', checked:false},
+      {name:'Pimenta preta', qty:'Moínho', price:'0,99€', promo:'', checked:false},
+      {name:'Mostarda Dijon', qty:'Frasco', price:'0,79€', promo:'', checked:false},
+      {name:'Parmesão ralado', qty:'100g', price:'1,49€', promo:'Promo -20%', checked:false},
+    ]
+  }
+};
+
+// ──────────────────────────────────────────────
+// NAVIGATION
+// ──────────────────────────────────────────────
+const titles = {
+  dashboard:'Dashboard', receitas:'Receitas', plano:'Plano Semanal',
+  compras:'Lista de Compras', partilha:'Partilhar Receitas', orcamento:'Orçamento'
+};
+
+function navigate(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + view + "'")) n.classList.add('active');
+  });
+  document.getElementById('topbar-title').textContent = titles[view] || view;
+}
+
+// ──────────────────────────────────────────────
+// RENDER RECEITAS
+// ──────────────────────────────────────────────
+let activeFilter = 'Todas';
+let searchQuery = '';
+
+function renderReceitas(container, list) {
+  const el = document.getElementById(container);
+  if (!el) return;
+  el.innerHTML = list.map(r => recipeCard(r)).join('');
+}
+
+function recipeCard(r) {
+  const stars = '★'.repeat(Math.floor(r.rating)) + (r.rating % 1 >= 0.5 ? '½' : '');
+  return `<div class="recipe-card" onclick="openDetail(${r.id})">
+    <div class="recipe-thumb" style="background:var(--green-50)">
+      ${r.emoji}
+      ${r.shared ? '<span class="shared-badge">✓ Partilhada</span>' : ''}
+    </div>
+    <div class="recipe-body">
+      <div class="recipe-name">${r.name}</div>
+      <div class="recipe-author">por ${r.author} · <span class="star">${stars}</span> ${r.rating}</div>
+      <div class="recipe-meta">
+        <span class="tag tag-gray">⏱ ${r.time}</span>
+        <span class="tag tag-gray">👥 ${r.pessoas}p</span>
+        <span class="tag tag-green">${r.cat}</span>
+      </div>
+      <div class="recipe-cost">
+        <div>
+          <div class="cost-value">${r.custo.toFixed(2).replace('.',',')}€</div>
+          <div class="cost-label">total · ${(r.custo/r.pessoas).toFixed(2).replace('.',',')}€/pessoa</div>
+        </div>
+        <div class="recipe-actions">
+          <button class="action-btn" onclick="event.stopPropagation();addToWeek(${r.id})">+ Plano</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function filterReceitas(q) {
+  searchQuery = q.toLowerCase();
+  applyFilters();
+}
+
+function setFilter(el, cat) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  activeFilter = cat;
+  applyFilters();
+}
+
+function applyFilters() {
+  let list = receitas;
+  if (activeFilter !== 'Todas') list = list.filter(r => r.cat === activeFilter);
+  if (searchQuery) list = list.filter(r => r.name.toLowerCase().includes(searchQuery) || r.desc.toLowerCase().includes(searchQuery));
+  renderReceitas('receitas-grid', list);
+}
+
+// ──────────────────────────────────────────────
+// WEEK PLAN
+// ──────────────────────────────────────────────
+const days = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const meals = ['Almoço','Jantar'];
+
+function renderWeek() {
+  const grid = document.getElementById('week-grid');
+  let html = '<div class="week-cell week-header"></div>';
+  days.forEach(d => {
+    html += `<div class="week-cell week-header">${d}</div>`;
+  });
+  meals.forEach(meal => {
+    html += `<div class="week-cell week-row-label">${meal}</div>`;
+    days.forEach(d => {
+      const key = meal === 'Almoço' ? 'almoço' : 'jantar';
+      const val = weekPlan[d] && weekPlan[d][key];
+      if (val) {
+        html += `<div class="week-cell"><div class="meal-slot">${val}</div></div>`;
+      } else {
+        html += `<div class="week-cell"><div class="meal-slot-empty" onclick="showNotif('💡 Clica numa receita e escolhe + Plano')">+</div></div>`;
+      }
+    });
+  });
+  grid.innerHTML = html;
+}
+
+// ──────────────────────────────────────────────
+// SHOPPING LIST
+// ──────────────────────────────────────────────
+function renderShoppingList() {
+  const container = document.getElementById('shopping-list');
+  container.innerHTML = Object.entries(shoppingList).map(([sm, data]) => `
+    <div class="supermarket-section">
+      <div class="sm-header">
+        <div class="sm-logo" style="background:${data.bgColor};color:${data.color};font-size:11px;font-weight:700">${sm.slice(0,3).toUpperCase()}</div>
+        <span class="sm-name">${sm}</span>
+        <span class="sm-savings">Poupa ${data.savings}</span>
+        <span class="sm-total">${data.total}</span>
+      </div>
+      <div class="sm-items">
+        ${data.items.map((item, i) => `
+          <div class="shop-item" id="item-${sm}-${i}">
+            <div class="shop-check ${item.checked ? 'checked' : ''}" onclick="toggleItem('${sm}',${i})"></div>
+            <span class="shop-item-name ${item.checked ? 'checked-text' : ''}">${item.name}</span>
+            ${item.promo ? `<span class="promo-badge">${item.promo}</span>` : ''}
+            <span class="shop-qty">${item.qty}</span>
+            <span class="shop-price">${item.price}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleItem(sm, i) {
+  shoppingList[sm].items[i].checked = !shoppingList[sm].items[i].checked;
+  renderShoppingList();
+}
+
+// ──────────────────────────────────────────────
+// MODAL
+// ──────────────────────────────────────────────
+function openModal(id) {
+  document.getElementById('modal-' + id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById('modal-' + id).classList.remove('open');
+}
+
+function openDetail(id) {
+  const r = receitas.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('modal-detail-content').innerHTML = `
+    <div style="text-align:center;font-size:4rem;margin-bottom:1rem">${r.emoji}</div>
+    <div class="modal-title" style="text-align:center">${r.name}</div>
+    <div style="text-align:center;margin-bottom:1rem">
+      <span class="tag tag-green">${r.cat}</span>
+      <span class="tag tag-gray" style="margin-left:4px">⏱ ${r.time}</span>
+      <span class="tag tag-gray" style="margin-left:4px">👥 ${r.pessoas} pessoas</span>
+    </div>
+    <p style="color:var(--muted);font-size:13.5px;margin-bottom:1rem;text-align:center">${r.desc}</p>
+    <hr class="divider">
+    <div class="section-title mb-2">Ingredientes</div>
+    <div style="background:var(--gray-50);border-radius:8px;overflow:hidden;margin-bottom:1rem">
+      ${r.ingredientes.map(ing => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border)">
+          <span style="font-size:13.5px">${ing.nome}</span>
+          <div style="display:flex;gap:16px;align-items:center">
+            <span class="text-sm text-muted">${ing.qty}</span>
+            <span class="tag tag-green" style="font-size:11px">${ing.sm}</span>
+            <span style="font-size:13px;font-weight:600;color:var(--green-600)">${ing.preco.toFixed(2).replace('.',',')}€</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--green-50);border-radius:8px;margin-bottom:1rem">
+      <span style="font-size:14px;font-weight:600">Custo Total</span>
+      <span style="font-size:18px;font-weight:600;color:var(--green-600);font-family:'Fraunces',serif">${r.custo.toFixed(2).replace('.',',')}€</span>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn w-full" onclick="addToWeek(${r.id});closeModal('detail')">+ Adicionar ao Plano</button>
+      <button class="btn btn-primary w-full" onclick="closeModal('detail')">Fechar</button>
+    </div>
+  `;
+  openModal('detail');
+}
+
+function addIngredient() {
+  const list = document.getElementById('ingredients-list');
+  const row = document.createElement('div');
+  row.className = 'ingredient-row';
+  row.innerHTML = `
+    <input type="text" class="form-input" placeholder="Ingrediente">
+    <input type="text" class="form-input" placeholder="Qtd">
+    <input type="text" class="form-input" placeholder="Preço (€)">
+    <button onclick="this.parentElement.remove()" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);cursor:pointer;background:var(--red-50);color:var(--red-600)">✕</button>
+  `;
+  list.appendChild(row);
+}
+
+function saveReceita() {
+  const name = document.getElementById('new-name').value.trim();
+  if (!name) { showNotif('⚠️ Dá um nome à receita!'); return; }
+  closeModal('addReceita');
+  showNotif('✅ Receita "' + name + '" guardada!');
+}
+
+// ──────────────────────────────────────────────
+// PARTILHA TABS
+// ──────────────────────────────────────────────
+function setPartilhaTab(el, tab) {
+  document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-comunidade').style.display = tab === 'comunidade' ? '' : 'none';
+  document.getElementById('tab-minhas').style.display = tab === 'minhas' ? '' : 'none';
+}
+
+// ──────────────────────────────────────────────
+// MISC
+// ──────────────────────────────────────────────
+function showNotif(msg) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 2800);
+}
+
+function generateList() {
+  navigate('compras');
+  showNotif('🛒 Lista de compras gerada!');
+}
+
+function addToWeek(id) {
+  const r = receitas.find(x => x.id === id);
+  showNotif('📅 "' + r.name + '" adicionada ao plano!');
+}
+
+function updateBudget() {
+  const v = parseFloat(document.getElementById('budget-limit').value) || 80;
+  showNotif('Orçamento atualizado para ' + v + '€');
+}
+
+// ──────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────
+function init() {
+  // Dashboard popular
+  const popular = receitas.filter(r => r.shared).slice(0, 4);
+  renderReceitas('popular-recipes', popular);
+
+  // All receitas
+  renderReceitas('receitas-grid', receitas);
+
+  // Community
+  renderReceitas('community-grid', receitas.filter(r => r.shared));
+
+  // My shared
+  const myShared = receitas.filter(r => r.author === 'Ana B.' && r.shared);
+  document.getElementById('my-shared-grid').innerHTML = myShared.map(r => recipeCard(r)).join('');
+
+  // Week
+  renderWeek();
+
+  // Shopping
+  renderShoppingList();
+
+  // Budget bars
+  const months = [{id:'bar-mar',v:285,max:320},{id:'bar-abr',v:298,max:320},{id:'bar-mai',v:335,max:320},{id:'bar-jun',v:216,max:320}];
+  months.forEach(m => {
+    const el = document.getElementById(m.id);
+    if (el) el.style.height = Math.min(100, Math.round(m.v / m.max * 100)) + 'px';
+  });
+
+  // Close modals on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) {
+        const id = overlay.id.replace('modal-', '');
+        closeModal(id);
+      }
+    });
+  });
+}
+
+init();
+</script>
+</body>
+</html>
